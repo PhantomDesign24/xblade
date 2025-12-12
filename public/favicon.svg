@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#60a5fa"/>
+      <stop offset="50%" style="stop-color:#3b82f6"/>
+      <stop offset="100%" style="stop-color:#1e40af"/>
+    </linearGradient>
+  </defs>
+  <!-- Blade -->
+  <polygon points="50,10 60,30 58,70 50,85 42,70 40,30" fill="url(#blade)" stroke="#1e3a8a" stroke-width="2"/>
+  <!-- Center line -->
+  <line x1="50" y1="20" x2="50" y2="75" stroke="#e0f2fe" stroke-width="2" opacity="0.7"/>
+  <!-- Guard -->
+  <rect x="35" y="87" width="30" height="4" rx="2" fill="#1e3a8a" stroke="#1e40af" stroke-width="1"/>
+  <!-- Handle -->
+  <rect x="45" y="93" width="10" height="12" rx="2" fill="#78350f"/>
+  <!-- Pommel -->
+  <circle cx="50" cy="108" r="4" fill="#1e3a8a" stroke="#1e40af" stroke-width="1"/>
+</svg>
