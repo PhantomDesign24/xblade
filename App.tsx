@@ -540,6 +540,17 @@ export default function App() {
           setTickerType('NOTICE');
       });
 
+      // 관리자가 닉네임 변경 시 실시간 반영
+      newSocket.on('nickname_changed', (data: { newNickname: string, message: string }) => {
+          console.log('[Client] Nickname changed:', data);
+          setPlayer(prev => ({
+              ...prev,
+              nickname: data.newNickname
+          }));
+          setTickerMessage(data.message);
+          setTickerType('NOTICE');
+      });
+
       setSocket(newSocket);
   };
 

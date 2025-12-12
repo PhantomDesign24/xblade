@@ -715,7 +715,7 @@ app.post('/api/admin/users/:username/nickname', verifyAdmin, (req, res) => {
                     db.run(`UPDATE chat_messages SET nickname = ? WHERE username = ?`, [newNickname, req.params.username]);
                     db.run(`UPDATE announcements SET from_user = ? WHERE from_user = ?`, [newNickname, oldNickname]);
 
-                    // 온라인 유저에게 즉시 반영 (강제 로그아웃)
+                    // 온라인 유저에게 즉시 반영
                     const targetSocketId = userSockets.get(oldNickname);
                     if (targetSocketId) {
                         // 닉네임 매핑 업데이트
@@ -725,7 +725,7 @@ app.post('/api/admin/users/:username/nickname', verifyAdmin, (req, res) => {
                         // 해당 유저에게 알림
                         io.to(targetSocketId).emit('nickname_changed', {
                             newNickname: newNickname,
-                            message: '관리자가 닉네임을 변경했습니다. 새로고침해주세요.'
+                            message: `닉네임이 "${newNickname}"(으)로 변경되었습니다.`
                         });
                     }
 
