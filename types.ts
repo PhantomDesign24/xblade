@@ -22,7 +22,7 @@ export interface Sword {
   maxLevelAchieved?: number; // 이 검이 역사상 도달했던 최고 레벨
   name: string;
   description?: string; // 검 설명
-  attack: number;
+  attack: number; // 기본 공격력 (전투 시 ±10% 랜덤 적용)
   attackSpeed: number; // ms per attack
   critChance: number; // percentage 0-100
   critDamage: number; // multiplier (e.g. 1.5)
@@ -138,11 +138,20 @@ export interface AutoSettings {
 
   // Advanced Auto Enhance Settings
   autoEnhanceEnabled: boolean;
+  autoMinLevel: number; // Only enhance swords at or above this level
   autoTargetLevel: number; // Stop at this level
   includeGrades: ('NORMAL' | 'RARE' | 'EPIC' | 'LEGENDARY')[]; // Only enhance these grades (OR condition)
   includeSkilled: 'ALL' | 'SKILLED_ONLY' | 'NO_SKILL'; // Skill filter
   useProtectionScrolls: boolean; // Use scrolls if available
   stopWhenScrollsOut: boolean; // Stop auto enhance when protection scrolls run out
+
+  // Sell filter preset
+  savedSellFilter: {
+    minLevel: number;
+    maxLevel: number;
+    grades: ('NORMAL' | 'RARE' | 'EPIC' | 'LEGENDARY')[];
+    skillFilter: 'ALL' | 'SKILLED_ONLY' | 'NO_SKILL';
+  } | null;
 
   activeTargetLevel: number | null; // For Single Sword Target Enhance in Forge (Manual Overlay)
 }

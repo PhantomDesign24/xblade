@@ -65,7 +65,7 @@ export default function App() {
 
   const [autoSettings, setAutoSettings] = useState<AutoSettings>({
     isAutoBuying: false, targetBuyId: null, enhanceSpeed: 2000, enhanceSpeedLevel: 1, buySpeed: 3000, buySpeedLevel: 1, concurrentEnhanceLevel: 1,
-    autoEnhanceEnabled: false, autoTargetLevel: 10, includeGrades: ['NORMAL', 'RARE'], includeSkilled: 'ALL', useProtectionScrolls: false, stopWhenScrollsOut: false, activeTargetLevel: null
+    autoEnhanceEnabled: false, autoMinLevel: 0, autoTargetLevel: 10, includeGrades: ['NORMAL', 'RARE'], includeSkilled: 'ALL', useProtectionScrolls: false, stopWhenScrollsOut: false, savedSellFilter: null, activeTargetLevel: null
   });
 
   const [isEnhancing, setIsEnhancing] = useState(false);
@@ -269,8 +269,8 @@ export default function App() {
       setAutoSettings({
           isAutoBuying: false, targetBuyId: null, enhanceSpeed: 2000, enhanceSpeedLevel: 1,
           buySpeed: 3000, buySpeedLevel: 1, concurrentEnhanceLevel: 1,
-          autoEnhanceEnabled: false, autoTargetLevel: 10, includeGrades: ['NORMAL', 'RARE'],
-          includeSkilled: 'ALL', useProtectionScrolls: false, stopWhenScrollsOut: false, activeTargetLevel: null
+          autoEnhanceEnabled: false, autoMinLevel: 0, autoTargetLevel: 10, includeGrades: ['NORMAL', 'RARE'],
+          includeSkilled: 'ALL', useProtectionScrolls: false, stopWhenScrollsOut: false, savedSellFilter: null, activeTargetLevel: null
       });
       setSessionStats({ goldGained: 0, rubyGained: 0, itemsFound: 0, startTime: Date.now() });
       setIsLoggedIn(false);
@@ -326,7 +326,7 @@ export default function App() {
               ...sword,
               name: GameLogic.getSwordName(sword.level, sword.transcendence),
               description: GameLogic.getSwordDescription(sword.level),
-              attack: GameLogic.getSwordAttack(sword.level, sword.transcendence, sword.grade) // 등급 보너스 재계산
+              attack: GameLogic.getSwordAttack(sword.level, sword.transcendence, sword.grade)
           }));
           setSwords(updatedSwords);
 
@@ -1262,8 +1262,8 @@ export default function App() {
                 if (structure) {
                     if (now - dep.lastAttackTime >= sword.attackSpeed) {
                         const isCrit = Math.random() * 100 < sword.critChance;
-                        // Apply artifact bonus BEFORE defense reduction
-                        const rawAttack = sword.attack * atkMult;
+                        // Apply artifact bonus BEFORE defense reduction + random variance (90%~110%)
+                        const rawAttack = GameLogic.getRandomDamage(sword.attack) * atkMult;
                         let damage = Math.floor(Math.max(1, rawAttack - structure.def) * (isCrit ? (sword.critDamage + critDmgAdd) : 1));
                         if (sword.bonusStat?.type === 'BOSS_DMG' && (structure.monsterType === 'BOSS' || structure.monsterType === 'RAID_BOSS')) damage *= (1 + sword.bonusStat.value / 100);
                         if (sword.bonusStat?.type === 'CRIT_DMG' && isCrit) damage *= (1 + sword.bonusStat.value / 100);
@@ -1276,7 +1276,7 @@ export default function App() {
                         updatedDep.lastAttackTime = now; didAttack = true; zonesChanged = true;
                     }
                     if (sword.skill && now - dep.lastSkillTime >= sword.skill.cooldown) {
-                         const dmg = Math.floor(sword.attack * (sword.skill.basePower + (sword.level * 0.1)) * atkMult);
+                         const dmg = Math.floor(GameLogic.getRandomDamage(sword.attack) * (sword.skill.basePower + (sword.level * 0.1)) * atkMult);
                          nextZones[zIdx].currentHp -= dmg;
                          nextZones[zIdx].floatingTexts.push({ id: Math.random().toString(), text: `${sword.skill.name}! ${dmg.toLocaleString()}`, x: 50, y: 10, type: 'SKILL', timestamp: now });
                          updatedDep.lastSkillTime = now; didAttack = true; zonesChanged = true;
@@ -1462,8 +1462,8 @@ export default function App() {
               const currentEnhancing: any[] = [];
               enhancingIdsRef.current.forEach(id => {
                   const sword = swords.find(s => s.id === id);
-                  // 검이 없거나, 잠겨있거나, 배치되었거나, 목표 레벨 달성 시 제거
-                  if (!sword || sword.isLocked || deployments.some(d => d.swordId === sword.id) || sword.level >= autoSettings.autoTargetLevel) {
+                  // 검이 없거나, 잠겨있거나, 배치되었거나, 레벨 범위 벗어남 시 제거
+                  if (!sword || sword.isLocked || deployments.some(d => d.swordId === sword.id) || sword.level < autoSettings.autoMinLevel || sword.level >= autoSettings.autoTargetLevel) {
                       enhancingIdsRef.current.delete(id);
                   } else {
                       currentEnhancing.push(sword);
@@ -1477,7 +1477,7 @@ export default function App() {
                   const allCandidates = swords.filter(s => {
                       if (enhancingIdsRef.current.has(s.id)) return false; // 이미 강화 중
                       if (s.id === activeSwordId) return false; // HOME 화면에서 강화 중인 검 제외
-                      if (s.isLocked || deployments.some(d => d.swordId === s.id) || s.level >= autoSettings.autoTargetLevel) return false;
+                      if (s.isLocked || deployments.some(d => d.swordId === s.id) || s.level < autoSettings.autoMinLevel || s.level >= autoSettings.autoTargetLevel) return false;
                       // 등급 필터 (OR 조건) - 안전하게 체크
                       const includeGrades = autoSettings.includeGrades || ['NORMAL', 'RARE'];
                       if (includeGrades.length > 0 && !includeGrades.includes(s.grade)) return false;
@@ -1569,7 +1569,7 @@ export default function App() {
             autoEnhanceTimer.current = null;
         }
     };
-  }, [autoSettings.autoEnhanceEnabled, autoSettings.enhanceSpeed, autoSettings.autoTargetLevel, autoSettings.includeGrades, autoSettings.includeSkilled, autoSettings.useProtectionScrolls, autoSettings.concurrentEnhanceLevel]);
+  }, [autoSettings.autoEnhanceEnabled, autoSettings.enhanceSpeed, autoSettings.autoMinLevel, autoSettings.autoTargetLevel, autoSettings.includeGrades, autoSettings.includeSkilled, autoSettings.useProtectionScrolls, autoSettings.concurrentEnhanceLevel]);
 
   // Single Enhance
   useEffect(() => {

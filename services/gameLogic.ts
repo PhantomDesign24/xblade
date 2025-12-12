@@ -25,6 +25,20 @@ export const getSwordAttack = (level: number, transcendence: number = 0, grade?:
     return Math.floor(baseAttack * gradeMult);
 };
 
+// 전투 시 랜덤 데미지 계산 (기본 공격력의 90%~110%)
+export const getRandomDamage = (baseAttack: number): number => {
+    const variance = 0.9 + Math.random() * 0.2; // 0.9 ~ 1.1
+    return Math.floor(baseAttack * variance);
+};
+
+// 최소/최대 공격력 계산 (UI 표시용)
+export const getAttackRange = (baseAttack: number): { min: number, max: number } => {
+    return {
+        min: Math.floor(baseAttack * 0.9),
+        max: Math.floor(baseAttack * 1.1)
+    };
+};
+
 export const getSwordAttackSpeed = (level: number): number => {
   // SUPER FAST SPEED
   // Base: 600ms (0.6s)
@@ -246,7 +260,7 @@ export const createSword = (level: number): Sword => {
     maxLevelAchieved: level, // 생성 시 현재 레벨이 최고 레벨
     name: getSwordName(level),
     description: getSwordDescription(level),
-    attack: getSwordAttack(level, 0, grade), // 등급 보너스 적용
+    attack: getSwordAttack(level, 0, grade), // 기본 공격력 (전투 시 ±10% 랜덤)
     attackSpeed: getSwordAttackSpeed(level),
     critChance: getCritChance(level),
     critDamage: 1.5,
@@ -289,7 +303,7 @@ export const attemptEnhance = (sword: Sword, hasProtection: boolean): { success:
       s.skill = sword.skill;
       s.name = getSwordName(lvl, tsc);
       s.description = getSwordDescription(lvl);
-      s.attack = getSwordAttack(lvl, tsc, sword.grade); // 등급 보너스 적용
+      s.attack = getSwordAttack(lvl, tsc, sword.grade);
       s.attackSpeed = getSwordAttackSpeed(lvl);
       s.critChance = getCritChance(lvl);
       // 최대 레벨 추적: 기존 최대값과 현재 레벨 중 큰 값
@@ -340,7 +354,7 @@ export const attemptTranscendence = (sword: Sword): Sword => {
     s.transcendence = sword.transcendence + 1;
     s.maxLevelAchieved = sword.maxLevelAchieved; // 최대 레벨 기록 유지
     s.name = getSwordName(sword.level, s.transcendence);
-    s.attack = getSwordAttack(sword.level, s.transcendence);
+    s.attack = getSwordAttack(sword.level, s.transcendence, sword.grade);
     s.attackSpeed = getSwordAttackSpeed(sword.level);
     s.critChance = getCritChance(sword.level);
     return s;

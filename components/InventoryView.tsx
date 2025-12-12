@@ -528,6 +528,52 @@ const InventoryView = memo(({ swords, deployments, player, autoSettings, current
                                     ))}
                                 </div>
 
+                                {/* 필터 저장/불러오기 */}
+                                <div className="grid grid-cols-2 gap-2 mb-3">
+                                    <button
+                                        onClick={() => {
+                                            onUpdateAutoSettings({
+                                                savedSellFilter: {
+                                                    minLevel: sellMinLevel,
+                                                    maxLevel: sellMaxLevel,
+                                                    grades: Array.from(sellGrades) as any,
+                                                    skillFilter: sellSkillRanks.has('NONE') && sellSkillRanks.size === 1 ? 'NO_SKILL' :
+                                                                 !sellSkillRanks.has('NONE') ? 'SKILLED_ONLY' : 'ALL'
+                                                }
+                                            });
+                                            alert('필터가 저장되었습니다.');
+                                        }}
+                                        className="bg-blue-600 hover:bg-blue-500 border border-blue-400/30 rounded-lg p-2 flex items-center justify-center gap-1 transition-all"
+                                    >
+                                        <span className="text-sm">💾</span>
+                                        <span className="text-white text-xs font-bold">저장</span>
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            if (autoSettings.savedSellFilter) {
+                                                setSellMinLevel(autoSettings.savedSellFilter.minLevel);
+                                                setSellMaxLevel(autoSettings.savedSellFilter.maxLevel);
+                                                setSellGrades(new Set(autoSettings.savedSellFilter.grades));
+                                                // skillFilter를 skillRanks로 변환
+                                                if (autoSettings.savedSellFilter.skillFilter === 'NO_SKILL') {
+                                                    setSellSkillRanks(new Set(['NONE']));
+                                                } else if (autoSettings.savedSellFilter.skillFilter === 'SKILLED_ONLY') {
+                                                    setSellSkillRanks(new Set(['D', 'C', 'B', 'A', 'S']));
+                                                } else {
+                                                    setSellSkillRanks(new Set(['NONE', 'D', 'C', 'B', 'A', 'S']));
+                                                }
+                                            } else {
+                                                alert('저장된 필터가 없습니다.');
+                                            }
+                                        }}
+                                        disabled={!autoSettings.savedSellFilter}
+                                        className={`border rounded-lg p-2 flex items-center justify-center gap-1 transition-all ${autoSettings.savedSellFilter ? 'bg-green-600 hover:bg-green-500 border-green-400/30' : 'bg-slate-700 border-slate-600 opacity-50 cursor-not-allowed'}`}
+                                    >
+                                        <span className="text-sm">📂</span>
+                                        <span className="text-white text-xs font-bold">불러오기</span>
+                                    </button>
+                                </div>
+
                                 <div className="border-t border-white/10 my-2"></div>
 
                                 {/* 레벨 범위 */}
@@ -815,20 +861,59 @@ const InventoryView = memo(({ swords, deployments, player, autoSettings, current
                             );
                         })()}
 
-                        {/* Target Level */}
-                        <div className="space-y-2">
-                             <div className="flex justify-between text-sm font-bold text-slate-300">
-                                <span>목표 강화 레벨</span>
-                                <span className="text-green-400">+{autoSettings.autoTargetLevel}</span>
+                        {/* Level Range */}
+                        <div className="space-y-3 bg-slate-800 p-4 rounded-xl border border-white/10">
+                             <div className="font-bold text-white flex items-center gap-2">
+                                <BoltIcon className="w-5 h-5 text-green-400"/>
+                                강화 레벨 범위
                              </div>
-                             <input 
-                                type="range" 
-                                min="1" max={MAX_LEVEL} 
-                                value={autoSettings.autoTargetLevel}
-                                onChange={(e) => onUpdateAutoSettings({ autoTargetLevel: parseInt(e.target.value) })}
-                                className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-green-500"
-                             />
-                             <div className="text-xs text-slate-500">이 레벨에 도달하면 강화를 멈춥니다.</div>
+                             <div className="text-xs text-slate-400 mb-2">
+                                최소 레벨 이상인 검만 최대 레벨까지 강화합니다.
+                             </div>
+
+                             {/* Min Level */}
+                             <div className="space-y-1">
+                                <div className="flex justify-between text-sm text-slate-300">
+                                    <span>최소 레벨</span>
+                                    <span className="text-yellow-400 font-bold">+{autoSettings.autoMinLevel}</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min="0" max={MAX_LEVEL - 1}
+                                    value={autoSettings.autoMinLevel}
+                                    onChange={(e) => {
+                                        const newMin = parseInt(e.target.value);
+                                        if (newMin < autoSettings.autoTargetLevel) {
+                                            onUpdateAutoSettings({ autoMinLevel: newMin });
+                                        }
+                                    }}
+                                    className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-500"
+                                />
+                             </div>
+
+                             {/* Max Level */}
+                             <div className="space-y-1">
+                                <div className="flex justify-between text-sm text-slate-300">
+                                    <span>최대 레벨 (목표)</span>
+                                    <span className="text-green-400 font-bold">+{autoSettings.autoTargetLevel}</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min="1" max={MAX_LEVEL}
+                                    value={autoSettings.autoTargetLevel}
+                                    onChange={(e) => {
+                                        const newMax = parseInt(e.target.value);
+                                        if (newMax > autoSettings.autoMinLevel) {
+                                            onUpdateAutoSettings({ autoTargetLevel: newMax });
+                                        }
+                                    }}
+                                    className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-green-500"
+                                />
+                             </div>
+
+                             <div className="text-xs text-slate-500 bg-black/30 p-2 rounded">
+                                예: +{autoSettings.autoMinLevel}강 이상 ~ +{autoSettings.autoTargetLevel}강까지 강화
+                             </div>
                         </div>
 
                         {/* Protection Scrolls */}
@@ -1004,7 +1089,14 @@ const InventoryView = memo(({ swords, deployments, player, autoSettings, current
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-2 gap-3 mb-4 flex-shrink-0">
-                        <StatBox icon={<FireIcon className="w-4 h-4 text-orange-500"/>} label="공격력" value={selectedSword.attack.toLocaleString()} />
+                        <StatBox
+                            icon={<FireIcon className="w-4 h-4 text-orange-500"/>}
+                            label="공격력"
+                            value={(() => {
+                                const range = GameLogic.getAttackRange(selectedSword.attack);
+                                return `${range.min.toLocaleString()}~${range.max.toLocaleString()}`;
+                            })()}
+                        />
                         <StatBox icon={<ClockIcon className="w-4 h-4 text-blue-500"/>} label="공격 속도" value={`${(selectedSword.attackSpeed/1000).toFixed(2)}s`} />
                         <StatBox icon={<StarIcon className="w-4 h-4 text-yellow-500"/>} label="치명타 확률" value={`${selectedSword.critChance}%`} />
                         <StatBox icon={<ShieldCheckIcon className="w-4 h-4 text-purple-500"/>} label="치명타 피해" value={`${(selectedSword.critDamage * 100).toFixed(0)}%`} />

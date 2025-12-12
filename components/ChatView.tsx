@@ -169,26 +169,24 @@ export default function ChatView({ socket, playerNickname, playerUsername, isAdm
                                 className={`flex ${isMyMessage ? 'justify-end' : 'justify-start'} animate-slideIn group/message`}
                             >
                                 <div className={`max-w-[80%] sm:max-w-[70%] ${isMyMessage ? 'items-end' : 'items-start'} flex flex-col gap-1 relative`}>
-                                    {!isMyMessage && (
-                                        <div className="flex items-center gap-2 px-2 flex-wrap">
-                                            {msg.badge && (
-                                                <span className="text-[10px] bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 px-2 py-0.5 rounded-full font-bold">
-                                                    {BadgeService.getBadgeDisplay(msg.badge)}
-                                                </span>
-                                            )}
-                                            <span className="text-xs font-bold text-blue-400">{msg.nickname}</span>
-                                            {msg.combatPower !== undefined && msg.combatPower > 0 && (
-                                                <span className="text-[9px] text-yellow-400 bg-yellow-500/10 px-1.5 py-0.5 rounded border border-yellow-500/30">
-                                                    CP {formatNumber(msg.combatPower)}
-                                                </span>
-                                            )}
-                                            {msg.maxEnhancement !== undefined && msg.maxEnhancement > 0 && (
-                                                <span className="text-[9px] text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/30">
-                                                    +{msg.maxEnhancement}
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
+                                    <div className={`flex items-center gap-2 px-2 flex-wrap ${isMyMessage ? 'justify-end' : 'justify-start'}`}>
+                                        {msg.badge && (
+                                            <span className="text-[10px] bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 px-2 py-0.5 rounded-full font-bold">
+                                                {BadgeService.getBadgeDisplay(msg.badge)}
+                                            </span>
+                                        )}
+                                        <span className={`text-xs font-bold ${isMyMessage ? 'text-green-400' : 'text-blue-400'}`}>{msg.nickname}</span>
+                                        {msg.combatPower !== undefined && msg.combatPower > 0 && (
+                                            <span className="text-[9px] text-yellow-400 bg-yellow-500/10 px-1.5 py-0.5 rounded border border-yellow-500/30">
+                                                CP {formatNumber(msg.combatPower)}
+                                            </span>
+                                        )}
+                                        {msg.maxEnhancement !== undefined && msg.maxEnhancement > 0 && (
+                                            <span className="text-[9px] text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/30">
+                                                +{msg.maxEnhancement}
+                                            </span>
+                                        )}
+                                    </div>
                                     <div className="flex items-start gap-2">
                                         <div className={`rounded-2xl px-4 py-2.5 ${
                                             isMyMessage

@@ -80,8 +80,7 @@ db.serialize(() => {
 
 // 30일 이상 오래된 로그 자동 삭제 (서버 시작 시 1회)
 db.run(`DELETE FROM activity_logs WHERE logged_at < datetime('now', '-30 days')`);
-// 오래된 채팅 메시지 삭제 (최근 100개만 유지)
-db.run(`DELETE FROM chat_messages WHERE id NOT IN (SELECT id FROM chat_messages ORDER BY timestamp DESC LIMIT 100)`);
+// 채팅 메시지는 삭제하지 않음 (무제한 저장, API에서 최근 100개만 표시)
 
 // 5분마다 전체 유저 활동 로그 수집 (온라인+오프라인 모두)
 setInterval(() => {
